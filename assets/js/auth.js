@@ -23,6 +23,8 @@
 
   HRS.pages.login = function () {
     var form = qs('[data-form="login"]');
+    var password = form.elements.password;
+    var passwordToggle = qs('.password-toggle', form);
     var current = HRS.session.current();
     if (current) {
       var notice = document.createElement('div');
@@ -32,6 +34,14 @@
         or <a href="${HRS.url.to('logout.php')}">sign out</a> to switch accounts.</span>`);
       form.parentElement.insertBefore(notice, form);
     }
+
+    passwordToggle.addEventListener('click', function () {
+      var isVisible = password.type === 'text';
+      password.type = isVisible ? 'password' : 'text';
+      passwordToggle.setAttribute('aria-pressed', String(!isVisible));
+      passwordToggle.setAttribute('aria-label', isVisible ? 'Show password' : 'Hide password');
+      passwordToggle.classList.toggle('is-visible', !isVisible);
+    });
 
     HRS.dom.on(qs('[data-region="demo-accounts"]'), 'click', '[data-email]', function (event, button) {
       form.elements.email.value = button.dataset.email;

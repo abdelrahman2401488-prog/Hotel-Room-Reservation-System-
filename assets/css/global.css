@@ -958,6 +958,54 @@ body.is-redirecting #main {
   gap: var(--space-1);
 }
 
+.password-field {
+  position: relative;
+}
+
+.password-field .form-control {
+  padding-inline-end: var(--space-8);
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--input-height);
+  min-height: var(--input-height);
+  padding: 0;
+  color: var(--color-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--color-primary);
+}
+
+.password-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.password-toggle__icon {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.password-toggle__slash {
+  display: none;
+}
+
+.password-toggle.is-visible .password-toggle__slash {
+  display: block;
+}
+
 .form-row {
   display: grid;
   gap: var(--space-4);
