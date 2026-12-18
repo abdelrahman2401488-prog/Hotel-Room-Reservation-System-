@@ -14,7 +14,7 @@
   var html = HRS.dom.html;
   var today = HRS.date.today();
 
-  // NFR-24: check-in from today up to 365 days ahead; check-out from the
+  // DR-3: check-in from today up to 365 days ahead; check-out from the
   // next day up to 30 nights after check-in (HRS.pricing.rules). The same
   // rules are enforced again in HRS.data.createReservation.
   function setDateLimits(checkIn, checkOut) {
@@ -317,7 +317,7 @@
             values.user_id = user ? user.user_id : null;
             return HRS.data.createReservation(values);
           }).then(function (reservation) {
-            HRS.ui.flash('Demo booking ' + reservation.booking_reference + ' created in this browser.', { type: 'success', title: 'Booking received' });
+            HRS.ui.flash('Booking ' + reservation.booking_reference + ' saved in MySQL.', { type: 'success', title: 'Booking received' });
             HRS.url.go('guest/booking_confirmation.php', { ref: reservation.booking_reference });
           });
         }

@@ -15,7 +15,7 @@ require __DIR__ . '/../includes/header.php';
                 <div class="page-header">
                     <div>
                         <h1 class="page-title">Booking reports</h1>
-                        <p class="text-muted mb-0">Volume, stay length and cancellations. Calculated in the browser from demo data.</p>
+                        <p class="text-muted mb-0">Volume, stay length and cancellations. Calculated from MySQL records.</p>
                     </div>
                     <div class="btn-group no-print">
                         <button class="btn btn-outline" type="button" data-action="export">Export CSV</button>

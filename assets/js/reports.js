@@ -83,7 +83,7 @@
 
   HRS.pages['booking-reports'] = function () {
     var current = [];
-    // NFR-19: 10 rows per page; Previous/Next only redraws the table, filters reset to page 1
+    // NFR-3: 10 rows per page; Previous/Next only redraws the table, filters reset to page 1
     var pager = HRS.ui.pager('[data-region="pager"]', { pageSize: 10, onChange: renderRows });
 
     function renderRows() {
@@ -149,7 +149,7 @@
 
   HRS.pages['revenue-reports'] = function () {
     var payments = [];
-    // NFR-19: 10 payments per page; Previous/Next only redraws the table, filters reset to page 1
+    // NFR-3: 10 payments per page; Previous/Next only redraws the table, filters reset to page 1
     var pager = HRS.ui.pager('[data-region="pager"]', { pageSize: 10, onChange: renderRows });
 
     function renderRows() {
@@ -172,12 +172,14 @@
         var bookings = results[0].filter(function (r) { return matches(r, f); });
         var active = bookings.filter(function (r) { return r.status !== 'cancelled'; });
         payments = results[1].filter(function (p) { return p.reservation && matches(p.reservation, f); })
-          .sort(function (a, b) { return b.paid_at.localeCompare(a.paid_at); });
+          .sort(function (a, b) { return String(b.paid_at || b.created_at || '').localeCompare(String(a.paid_at || a.created_at || '')); });
 
-        var booked = active.reduce(function (s, r) { return s + r.total_price; }, 0);
-        var collected = payments.filter(function (p) { return p.status === 'paid'; }).reduce(function (s, p) { return s + p.amount; }, 0);
-        var outstanding = active.filter(function (r) { return r.payment_status !== 'paid'; }).reduce(function (s, r) { return s + r.total_price; }, 0);
-        var refunds = payments.reduce(function (s, p) { return s + (p.refund_amount || 0); }, 0);
+        var booked = active.reduce(function (s, r) { return s + Number(r.total_price); }, 0);
+        // Money kept: paid payments plus what was kept from (partly) refunded ones.
+        var collected = payments.filter(function (p) { return ['paid', 'partially_refunded', 'refunded'].indexOf(p.status) !== -1; })
+          .reduce(function (s, p) { return s + Number(p.amount) - Number(p.refund_amount || 0); }, 0);
+        var outstanding = active.filter(function (r) { return r.payment_status !== 'paid'; }).reduce(function (s, r) { return s + Number(r.total_price); }, 0);
+        var refunds = payments.reduce(function (s, p) { return s + Number(p.refund_amount || 0); }, 0);
         var nights = active.reduce(function (s, r) { return s + r.nights; }, 0);
 
         HRS.dom.render('[data-region="stats"]', [

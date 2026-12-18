@@ -18,7 +18,7 @@ require __DIR__ . '/../includes/header.php';
                     <button class="btn btn-accent" type="button" data-action="new-rule">Add seasonal rule</button>
                 </div>
 
-                <!-- NFR-23 hotel settings. BACKEND INTEGRATION: POST to a PHP
+                <!-- DR-2 hotel settings. BACKEND INTEGRATION: POST to a PHP
                      handler that validates and stores these in a settings table. -->
                 <section class="card mb-6" aria-labelledby="settings-title" id="hotel-settings">
                     <div class="card-header"><h2 class="text-lg mb-0" id="settings-title">Hotel settings</h2></div>
@@ -41,7 +41,7 @@ require __DIR__ . '/../includes/header.php';
                                 </select>
                             </div>
                         </div>
-                        <p class="form-help mb-0">Demo: saved in this browser only. Saving also switches this browser's display currency; visitors can choose a different currency in the navbar. Prices are stored in EGP and converted for display.</p>
+                        <p class="form-help mb-0">Settings are saved in MySQL. Saving also switches the database display currency; visitors can choose a different currency in the navbar. Prices are stored in EGP and converted for display.</p>
                         <div class="form-actions">
                             <button class="btn btn-primary" type="submit">Save settings</button>
                         </div>

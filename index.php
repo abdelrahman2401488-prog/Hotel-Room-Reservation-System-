@@ -58,7 +58,7 @@ require __DIR__ . '/includes/header.php';
             <div class="section-header">
                 <span class="eyebrow">Rooms &amp; suites</span>
                 <h2 id="featured-title">Featured stays</h2>
-                <p class="text-muted">A selection of our most requested rooms. Sample listings for the prototype.</p>
+                <p class="text-muted">A selection of rooms loaded from the MySQL database.</p>
             </div>
             <div class="grid grid-3" data-region="featured-rooms" aria-live="polite">
                 <p class="text-muted">Loading rooms…</p>

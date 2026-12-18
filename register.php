@@ -1,4 +1,29 @@
 <?php
+$registerError = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_once __DIR__ . '/config/database.php';
+    session_start();
+    $email = strtolower(trim((string) ($_POST['email'] ?? '')));
+    $password = (string) ($_POST['password'] ?? '');
+    $confirm = (string) ($_POST['password_confirm'] ?? '');
+    $fullName = trim((string) ($_POST['full_name'] ?? ''));
+    $phone = trim((string) ($_POST['phone'] ?? ''));
+    if ($fullName === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8 || $password !== $confirm) {
+        $registerError = 'Check your account details and password.';
+    } else {
+        $stmt = $pdo->prepare('SELECT user_id FROM users WHERE email = ?');
+        $stmt->execute([$email]);
+        if ($stmt->fetch()) {
+            $registerError = 'An account with this email already exists.';
+        } else {
+            $stmt = $pdo->prepare('INSERT INTO users (full_name,email,phone,password_hash,role) VALUES (?,?,?,?,\'guest\')');
+            $stmt->execute([$fullName, $email, $phone, password_hash($password, PASSWORD_DEFAULT)]);
+            $_SESSION['user_id'] = (int) $pdo->lastInsertId();
+            header('Location: guest/my_bookings.php');
+            exit;
+        }
+    }
+}
 $pageTitle   = 'Create account';
 $pageId      = 'register';
 $pageScripts = ['auth.js'];
@@ -23,8 +48,12 @@ require __DIR__ . '/includes/header.php';
                 <h1 class="text-3xl">Create account</h1>
                 <p class="text-muted">Already registered? <a href="login.php">Sign in</a></p>
 
+<?php if ($registerError): ?>
+                <div class="alert alert-error" role="alert"><?= htmlspecialchars($registerError) ?></div>
+<?php endif; ?>
+
                 <div class="alert alert-warning" role="note">
-                    <span><strong>DEMO ONLY.</strong> The guest account is kept only in this browser. Your password is stored as a demo hash in localStorage, which is not secure: do not reuse a real password.</span>
+                    <span><strong>Database account.</strong> Your account is stored in XAMPP MySQL. Passwords are hashed by PHP.</span>
                 </div>
 
                 <!-- BACKEND INTEGRATION: POST to this page; validate again in PHP,

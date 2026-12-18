@@ -1,5 +1,5 @@
 /**
- * i18n.js — NFR-17 English / Arabic switch with right-to-left layout.
+ * i18n.js — English / Arabic switch (extra feature, not in the SRS) with right-to-left layout.
  *
  * Loaded in <head> (includes/header.php) so lang/dir are set before the page
  * paints. The choice is stored in localStorage ("hrs_lang") and restored on

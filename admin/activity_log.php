@@ -13,7 +13,7 @@ require __DIR__ . '/../includes/header.php';
                 <div class="page-header">
                     <div>
                         <h1 class="page-title">Activity log</h1>
-                        <p class="text-muted mb-0">Price, booking and payment actions recorded by the demo (this browser only, newest first).</p>
+                        <p class="text-muted mb-0">Price, booking and payment actions recorded in MySQL, newest first.</p>
                     </div>
                 </div>
 
@@ -25,6 +25,7 @@ require __DIR__ . '/../includes/header.php';
                         <select class="form-control" id="al-category" name="category">
                             <option value="">All activity</option>
                             <option value="price">Prices</option>
+                            <option value="room">Rooms</option>
                             <option value="booking">Bookings</option>
                             <option value="payment">Payments</option>
                         </select>

@@ -58,7 +58,7 @@
     </header>
     <div class="demo-banner" role="note">
         <div class="container demo-banner-inner">
-            <span><strong>Prototype mode:</strong> all rooms, bookings, payments and accounts are sample data stored in this browser. Demo sign-in is not real security. Nothing is sent to a server.</span>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="reset-demo">Reset demo data</button>
+            <span><strong>Database mode:</strong> accounts, rooms, reservations, payments and activity are stored in XAMPP MySQL.</span>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="reset-demo" data-nav="admin" hidden>Reset database sample data</button>
         </div>
     </div>

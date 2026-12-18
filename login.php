@@ -1,4 +1,26 @@
 <?php
+$loginError = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_once __DIR__ . '/config/database.php';
+    session_start();
+    $email = strtolower(trim((string) ($_POST['email'] ?? '')));
+    $password = (string) ($_POST['password'] ?? '');
+    $stmt = $pdo->prepare('SELECT user_id, full_name, email, phone, role, password_hash, is_active FROM users WHERE email = ?');
+    $stmt->execute([$email]);
+    $user = $stmt->fetch();
+    if (!$user || !(int) $user['is_active'] || !password_verify($password, $user['password_hash'])) {
+        $loginError = 'Incorrect email or password.';
+    } else {
+        $_SESSION['user_id'] = (int) $user['user_id'];
+        $redirect = (string) ($_POST['redirect'] ?? '');
+        if (!preg_match('~^(guest|staff|admin|reservations|reports)/[a-z_]+\.php(?:[?#].*)?$~', $redirect)) {
+            $redirect = $user['role'] === 'admin' ? 'admin/dashboard.php' :
+                ($user['role'] === 'staff' ? 'staff/dashboard.php' : 'guest/my_bookings.php');
+        }
+        header('Location: ' . $redirect);
+        exit;
+    }
+}
 $pageTitle   = 'Sign in';
 $pageId      = 'login';
 $pageScripts = ['auth.js'];
@@ -23,14 +45,19 @@ require __DIR__ . '/includes/header.php';
                 <h1 class="text-3xl">Sign in</h1>
                 <p class="text-muted">New here? <a href="register.php">Create a guest account</a></p>
 
+<?php if ($loginError): ?>
+                <div class="alert alert-error" role="alert"><?= htmlspecialchars($loginError) ?></div>
+<?php endif; ?>
+
                 <div class="alert alert-warning" role="note">
-                    <span><strong>DEMO ONLY.</strong> These accounts exist only in this browser for testing the prototype. Credentials are checked in JavaScript, which is not secure authentication; nothing is sent to a server.</span>
+                    <span><strong>Database sign-in.</strong> Credentials are checked by PHP against the XAMPP MySQL database and a server session is created.</span>
                 </div>
 
                 <!-- BACKEND INTEGRATION: POST to this page; verify the password
                      hash in PHP (password_verify), regenerate the session id and
                      redirect by role. -->
                 <form class="form" method="post" action="login.php" data-form="login">
+                    <input type="hidden" name="redirect" value="<?= htmlspecialchars((string) ($_GET['redirect'] ?? '')) ?>">
                     <div class="form-group">
                         <label class="form-label required" for="login-email">Email</label>
                         <input class="form-control" type="email" id="login-email" name="email" autocomplete="username" required>
@@ -44,7 +71,7 @@ require __DIR__ . '/includes/header.php';
                 </form>
 
                 <hr>
-                <h2 class="text-lg">Demo accounts <span class="badge badge-warning">DEMO ONLY</span></h2>
+                <h2 class="text-lg">Sample accounts <span class="badge badge-warning">DATABASE</span></h2>
                 <div class="table-wrapper">
                     <table class="table demo-credentials">
                         <caption class="sr-only">Demo credentials</caption>

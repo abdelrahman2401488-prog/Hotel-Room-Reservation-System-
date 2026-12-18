@@ -56,7 +56,7 @@
         var extra = values.payment_collected ? { payment_status: 'paid' } : null;
         return HRS.data.setReservationStatus(current.booking_reference, 'checked-in', extra).then(function (r) {
           HRS.ui.closeModal('#checkin-modal');
-          HRS.ui.toast(r.guest_name + ' checked in to room ' + r.room.room_number + ' (demo).', { type: 'success', title: 'Checked in' });
+          HRS.ui.toast(r.guest_name + ' checked in to room ' + r.room.room_number + ' (MySQL).', { type: 'success', title: 'Checked in' });
           onDone();
         });
       }
@@ -66,7 +66,7 @@
         var extra = values.balance_settled ? { payment_status: 'paid' } : null;
         return HRS.data.setReservationStatus(current.booking_reference, 'checked-out', extra).then(function (r) {
           HRS.ui.closeModal('#checkout-modal');
-          HRS.ui.toast(r.guest_name + ' checked out. Room ' + r.room.room_number + ' is available again (demo).', { type: 'success', title: 'Checked out' });
+          HRS.ui.toast(r.guest_name + ' checked out. Room ' + r.room.room_number + ' is available again (MySQL).', { type: 'success', title: 'Checked out' });
           onDone();
         });
       }
@@ -150,7 +150,7 @@
       onSubmit: function (values) {
         return HRS.data.updateRoomStatus(values.room_id, values.status).then(function (room) {
           HRS.ui.closeModal('#room-status-modal');
-          HRS.ui.toast('Room ' + room.room_number + ' marked ' + HRS.format.label(room.status).toLowerCase() + ' (demo).', { type: 'success' });
+          HRS.ui.toast('Room ' + room.room_number + ' marked ' + HRS.format.label(room.status).toLowerCase() + ' (MySQL).', { type: 'success' });
           render();
         });
       }
@@ -245,6 +245,10 @@
     HRS.data.getReservations({ status: 'checked-in' }).then(function (list) {
       inHouse = list;
       HRS.data.getRooms({ sort: 'number' }).then(function (rooms) {
+        // FR-5.3: room service only for occupied rooms.
+        rooms = rooms.filter(function (room) {
+          return room.status === 'occupied' || inHouse.some(function (r) { return r.room_id === room.room_id; });
+        });
         HRS.dom.fillSelect(form.elements.room_number, [{ value: '', label: 'Choose room…' }].concat(rooms.map(function (room) {
           var guest = inHouse.filter(function (r) { return r.room_id === room.room_id; })[0];
           return { value: room.room_number, label: room.room_number + (guest ? ' · ' + guest.guest_name : '') };
@@ -261,7 +265,7 @@
       var changes = { status: button.dataset.next };
       if (button.dataset.next === 'in-progress') changes.assigned_to = (HRS.session.current() || { full_name: 'Front desk' }).full_name;
       HRS.data.updateServiceRequest(button.dataset.advance, changes).then(function (s) {
-        HRS.ui.toast('Request for room ' + s.room_number + ' is ' + HRS.format.label(s.status).toLowerCase() + ' (demo).', { type: 'success' });
+        HRS.ui.toast('Request for room ' + s.room_number + ' is ' + HRS.format.label(s.status).toLowerCase() + ' (MySQL).', { type: 'success' });
         render();
       });
     });
@@ -271,7 +275,7 @@
         return HRS.data.saveServiceRequest(values).then(function (s) {
           HRS.validation.reset(form);
           form.elements.priority.value = 'medium';
-          HRS.ui.toast('Request added for room ' + s.room_number + ' (demo).', { type: 'success' });
+          HRS.ui.toast('Request added for room ' + s.room_number + ' (MySQL).', { type: 'success' });
           render();
         });
       }
@@ -337,7 +341,7 @@
         return HRS.data.saveComplaint(values).then(function (c) {
           HRS.ui.closeModal('#new-complaint-modal');
           HRS.validation.reset(newForm);
-          HRS.ui.toast('Complaint "' + c.subject + '" logged (demo).', { type: 'success' });
+          HRS.ui.toast('Complaint "' + c.subject + '" logged in MySQL.', { type: 'success' });
           render();
         });
       }
@@ -354,7 +358,7 @@
           status: values.status, priority: values.priority, resolution_notes: values.resolution_notes
         }).then(function (c) {
           HRS.ui.closeModal('#manage-complaint-modal');
-          HRS.ui.toast('Complaint updated: ' + HRS.format.label(c.status).toLowerCase() + ' (demo).', { type: 'success' });
+          HRS.ui.toast('Complaint updated: ' + HRS.format.label(c.status).toLowerCase() + ' in MySQL.', { type: 'success' });
           render();
         });
       }

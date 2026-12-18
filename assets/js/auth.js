@@ -27,7 +27,7 @@
     if (current) {
       var notice = document.createElement('div');
       notice.className = 'alert alert-info';
-      notice.innerHTML = render(html`<span>You are signed in as <strong>${current.full_name}</strong> (${current.role}, demo).
+      notice.innerHTML = render(html`<span>You are signed in as <strong>${current.full_name}</strong> (${current.role}, database).
         <a href="${HRS.url.to(HRS.session.homeFor(current.role))}">Go to your ${current.role === 'guest' ? 'bookings' : 'dashboard'}</a>
         or <a href="${HRS.url.to('logout.php')}">sign out</a> to switch accounts.</span>`);
       form.parentElement.insertBefore(notice, form);
@@ -41,7 +41,7 @@
       form.querySelector('[type="submit"]').focus();
     });
 
-    // NFR-11 (DEMO): while sign-in is locked after 5 failures, show why and
+    // NFR-5 (DEMO): while sign-in is locked after 5 failures, show why and
     // disable the form until the lock ends (authenticate() also refuses).
     var submitButton = form.querySelector('[type="submit"]');
     var lockAlert = document.createElement('div');
@@ -70,7 +70,7 @@
         HRS.ui.setLoading(submit, true, 'Signing in…');
         return HRS.data.authenticate(values.email, values.password).then(function (user) {
           HRS.session.signIn(user);
-          HRS.ui.flash('Signed in as ' + user.full_name + ' (' + user.role + ' demo account).', { type: 'success', title: 'Welcome back' });
+          HRS.ui.flash('Signed in as ' + user.full_name + ' (' + user.role + ' database account).', { type: 'success', title: 'Welcome back' });
           redirectAfterLogin(user);
         }, function (error) {
           form.elements.password.value = '';
@@ -107,7 +107,7 @@
         HRS.ui.setLoading(submit, true, 'Creating account…');
         return HRS.data.createUser(values).then(function (user) {
           HRS.session.signIn(user);
-          HRS.ui.flash('Your demo guest account is ready. You can sign in again with the same email and password.', { type: 'success', title: 'Welcome, ' + user.full_name.split(' ')[0] });
+          HRS.ui.flash('Your database guest account is ready. You can sign in again with the same email and password.', { type: 'success', title: 'Welcome, ' + user.full_name.split(' ')[0] });
           HRS.url.go(HRS.session.homeFor('guest'));
         });
       }

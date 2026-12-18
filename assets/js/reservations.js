@@ -52,7 +52,7 @@
     var form = qs('[data-form="booking-filters"]');
     var statusForm = qs('[data-form="status-change"]');
     var rows = []; // all filtered rows (actions + CSV export); only one page is rendered
-    // NFR-19: 10 reservations per page; filters go back to page 1
+    // NFR-3: 10 reservations per page; filters go back to page 1
     var pager = HRS.ui.pager('[data-region="pager"]', { pageSize: 10, onChange: render });
 
     ['status', 'query'].forEach(function (name) { if (HRS.url.param(name)) form.elements[name].value = HRS.url.param(name); });
@@ -75,7 +75,7 @@
       return Promise.all([HRS.data.getReservations(filters), HRS.data.getReservations()]).then(function (results) {
         rows = results[0];
         renderStats(results[1]);
-        qs('[data-region="row-count"]').textContent = 'Showing ' + HRS.format.plural(rows.length, 'reservation') + ' (demo data).';
+        qs('[data-region="row-count"]').textContent = 'Showing ' + HRS.format.plural(rows.length, 'reservation') + ' from MySQL.';
         var pageRows = pager.slice(rows);
         if (!rows.length) {
           HRS.dom.render('[data-region="booking-rows"]', html`<tr><td colspan="8" class="table-empty">No reservations match these filters.</td></tr>`);
@@ -126,7 +126,7 @@
         }).then(function (yes) {
           if (!yes) return;
           return HRS.data.cancelReservation(r.booking_reference, 'Cancelled by staff').then(function () {
-            HRS.ui.toast(r.booking_reference + ' cancelled (demo). Refund: ' + HRS.format.currency(terms.refund_amount) + '.', { type: 'success' });
+            HRS.ui.toast(r.booking_reference + ' cancelled in MySQL. Refund: ' + HRS.format.currency(terms.refund_amount) + '.', { type: 'success' });
             render();
           });
         });
@@ -138,7 +138,7 @@
         var extra = values.payment_status ? { payment_status: values.payment_status } : null;
         return HRS.data.setReservationStatus(values.booking_reference, values.status, extra).then(function (r) {
           HRS.ui.closeModal('#status-modal');
-          HRS.ui.toast(r.booking_reference + ' is now ' + HRS.format.label(r.status).toLowerCase() + ' (demo).', { type: 'success' });
+          HRS.ui.toast(r.booking_reference + ' is now ' + HRS.format.label(r.status).toLowerCase() + ' in MySQL.', { type: 'success' });
           render();
         });
       }
@@ -222,7 +222,7 @@
       var stay = HRS.booking.bindStayPricing({
         form: form, getRoom: selectedRoom, inName: 'check_in_date', outName: 'check_out_date',
         excludeReservationId: r.reservation_id,
-        originalCheckIn: r.check_in_date, // NFR-24: an unchanged past check-in stays valid
+        originalCheckIn: r.check_in_date, // DR-3: an unchanged past check-in stays valid
         availabilityEl: qs('[data-region="availability"]'),
         quoteEl: qs('[data-region="quote"]'),
         onChange: difference
@@ -249,7 +249,7 @@
               num_guests: Number(values.num_guests),
               special_requests: values.special_requests
             }).then(function (updated) {
-              HRS.ui.flash('Booking ' + updated.booking_reference + ' updated (demo).', { type: 'success' });
+              HRS.ui.flash('Booking ' + updated.booking_reference + ' updated in MySQL.', { type: 'success' });
               HRS.url.go('reservations/booking_status.php', { ref: updated.booking_reference });
             });
           });
@@ -298,7 +298,7 @@
             HRS.ui.setLoading(submit, true, 'Cancelling…');
             var reason = values.cancellation_reason + (values.notes ? ' — ' + values.notes : '');
             return HRS.data.cancelReservation(r.booking_reference, reason).then(function (cancelled) {
-              HRS.ui.toast('Booking cancelled (demo).', { type: 'success' });
+              HRS.ui.toast('Booking cancelled in MySQL.', { type: 'success' });
               HRS.dom.render('[data-region="cancel-page"]', html`
                 <div class="card">
                   <div class="card-body empty-state">

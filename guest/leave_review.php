@@ -54,7 +54,7 @@ require __DIR__ . '/../includes/header.php';
             <aside class="sticky-aside">
                 <h2 class="text-lg">Preview</h2>
                 <div data-region="preview"></div>
-                <p class="form-help mt-2">Demo: published reviews are stored only in this browser.</p>
+                <p class="form-help mt-2">Published reviews are stored in MySQL.</p>
             </aside>
         </div>
     </div>

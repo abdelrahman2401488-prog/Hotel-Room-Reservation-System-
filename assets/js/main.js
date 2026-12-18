@@ -133,7 +133,7 @@ window.HRS = window.HRS || {};
      Formatting
      ------------------------------------------------------------------ */
 
-  // NFR-25: the single price formatter. All prices are stored and calculated
+  // NFR-10: the single price formatter. All prices are stored and calculated
   // in EGP; amounts are converted only when displayed, into the visitor's
   // chosen currency (navbar selector, saved in localStorage "hrs_currency"),
   // else the admin default (HRS.settings.currency), else EGP. Whole amounts
@@ -430,7 +430,7 @@ window.HRS = window.HRS || {};
       });
     },
 
-    // NFR-19: client-side pagination for the room, booking and report tables.
+    // NFR-3: client-side pagination for the room, booking and report tables.
     // pager(container, { pageSize, onChange }) -> { slice(rows), reset() }.
     // slice() clamps the current page to the data (so deletes/filters never
     // leave an invalid page), renders Previous/Next + "Page X of Y" into
@@ -629,7 +629,7 @@ window.HRS = window.HRS || {};
 
   var SESSION_KEY = 'hrs_demo_session';
   var ROLES = ['guest', 'staff', 'admin'];
-  // NFR-11 (DEMO): sign out after 30 minutes without user activity. The
+  // NFR-5 (DEMO): sign out after 30 minutes without user activity. The
   // timestamp is in localStorage, so it is shared by tabs and survives
   // refresh/navigation. Not a replacement for server-side session expiry.
   var ACTIVITY_KEY = 'hrs_demo_last_activity';
@@ -649,11 +649,24 @@ window.HRS = window.HRS || {};
       typeof s.email === 'string' && typeof s.full_name === 'string';
   }
 
+  function serverSession() {
+    var data = document.body.dataset;
+    if (!data.serverUserId || !data.serverUserRole) return null;
+    return {
+      user_id: Number(data.serverUserId),
+      full_name: data.serverUserName || '',
+      email: data.serverUserEmail || '',
+      phone: data.serverUserPhone || '',
+      role: data.serverUserRole
+    };
+  }
+
   HRS.session = {
     // Returns the demo session, or null. Malformed entries are discarded.
     current: function () {
       var session = null;
       try { session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) { session = false; } // unreadable entry
+      if (session === null) session = serverSession();
       if (session !== null && !isValidSession(session)) {
         HRS.session.signOut();
         return null;
@@ -682,6 +695,13 @@ window.HRS = window.HRS || {};
     },
     signOut: function () {
       try { localStorage.removeItem(SESSION_KEY); localStorage.removeItem(ACTIVITY_KEY); } catch (e) { /* ignore */ }
+      var meta = document.querySelector('meta[name="csrf-token"]');
+      fetch(HRS.config.baseUrl + 'api.php?action=logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': meta ? meta.getAttribute('content') : '' },
+        body: '{}'
+      }).catch(function () { /* the browser session is cleared even if the server is unavailable */ });
     },
     // True when a signed-in demo session has had no activity for 30 minutes.
     // A session without a timestamp (signed in before this feature) starts now.
@@ -756,14 +776,14 @@ window.HRS = window.HRS || {};
     });
     HRS.dom.qsa('[data-user-name]').forEach(function (el) { el.textContent = user ? user.full_name : ''; });
     HRS.dom.qsa('[data-user-initials]').forEach(function (el) { el.textContent = user ? HRS.format.initials(user.full_name) : ''; });
-    HRS.dom.qsa('[data-user-role]').forEach(function (el) { el.textContent = user ? HRS.format.label(user.role) + ' (demo)' : ''; });
+    HRS.dom.qsa('[data-user-role]').forEach(function (el) { el.textContent = user ? HRS.format.label(user.role) + ' (database)' : ''; });
   }
 
   // Returns the redirect target for a visitor who may not view this page, or null
   function guardTarget(user) {
     var roles = HRS.config.pageRoles;
     if (!roles.length) return null;
-    if (!user) return { path: 'login.php', params: { redirect: HRS.url.current() + window.location.search }, message: 'Please sign in with a demo account to continue.', type: 'info' };
+    if (!user) return { path: 'login.php', params: { redirect: HRS.url.current() + window.location.search }, message: 'Please sign in with a database account to continue.', type: 'info' };
     if (roles.indexOf(user.role) === -1) {
       return { path: HRS.session.homeFor(user.role), message: 'That page is not available to ' + user.role + ' accounts, so you were taken to your dashboard.', type: 'warning' };
     }
@@ -838,16 +858,19 @@ window.HRS = window.HRS || {};
           variant: 'danger'
         }).then(function (yes) {
           if (!yes) return;
-          HRS.data.resetDemoData();
-          HRS.session.signOut();
-          HRS.ui.flash('Demo data restored to the original sample set.', { type: 'success' });
-          window.location.reload();
+          HRS.data.resetDemoData().then(function () {
+            HRS.session.signOut();
+            HRS.ui.flash('Database data restored to the original sample set.', { type: 'success' });
+            window.location.reload();
+          }).catch(function (error) {
+            HRS.ui.toast(error.message || 'The sample data could not be reset.', { type: 'error' });
+          });
         });
       });
     }
   }
 
-  // NFR-11: activity listeners are registered once per page load (each
+  // NFR-5: activity listeners are registered once per page load (each
   // navigation is a full page load; the flag guards against re-runs).
   function initIdleWatch() {
     if (HRS.session._idleWatchActive) return;
@@ -877,7 +900,7 @@ window.HRS = window.HRS || {};
     initNavbar();
     initGlobalHandlers();
     initIdleWatch();
-    // NFR-25: currency labels in static markup, e.g. "Price per night (EGP)"
+    // NFR-10: currency labels in static markup, e.g. "Price per night (EGP)"
     // Price inputs (room form, base rates) edit the stored EGP values, so their labels stay EGP
     HRS.dom.qsa('[data-currency-code]').forEach(function (el) { el.textContent = HRS.currency.base; });
     // Currency selector: save the choice and reload so every price re-renders in it
@@ -888,7 +911,7 @@ window.HRS = window.HRS || {};
         window.location.reload();
       });
     });
-    // NFR-23: admin-configured times in static markup, e.g. data-setting="check_in_time"
+    // DR-2: admin-configured times in static markup, e.g. data-setting="check_in_time"
     HRS.dom.qsa('[data-setting]').forEach(function (el) {
       var value = HRS.settings && HRS.settings[el.dataset.setting];
       if (value) el.textContent = value;

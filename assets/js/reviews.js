@@ -73,7 +73,7 @@
           values.user_id = user.user_id;
           values.guest_name = user.full_name;
           return HRS.data.addReview(values).then(function () {
-            HRS.ui.flash('Thank you! Your review is published (demo, this browser only).', { type: 'success' });
+            HRS.ui.flash('Thank you! Your review is published in MySQL.', { type: 'success' });
             HRS.url.go('reviews/list_reviews.php');
           });
         }
@@ -125,7 +125,7 @@
 
     HRS.dom.on(qs('[data-region="reviews"]'), 'click', '[data-action="moderate"]', function (event, button) {
       HRS.data.setReviewStatus(button.dataset.id, button.dataset.status).then(function () {
-        HRS.ui.toast('Review ' + (button.dataset.status === 'hidden' ? 'hidden from guests' : 'published') + ' (demo).', { type: 'success' });
+        HRS.ui.toast('Review ' + (button.dataset.status === 'hidden' ? 'hidden from guests' : 'published') + ' in MySQL.', { type: 'success' });
         renderSummary();
         render();
       });

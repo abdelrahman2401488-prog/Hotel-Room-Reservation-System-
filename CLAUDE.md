@@ -21,12 +21,15 @@ require __DIR__ . '/../includes/header.php';   // './includes/header.php' for ro
 `includes/header.php` loads `assets/css/global.css` only — it is the single stylesheet for the whole site.
 `includes/footer.php` loads `main.js`, `validation.js`, `mock-data.js`, `data-service.js`, then `$pageScripts`.
 
-## Frontend prototype (no backend yet)
+## Backend (PHP + MySQL)
 
-- All data is DEMO data: `assets/js/mock-data.js` (seed) persisted in localStorage by `assets/js/data-service.js`.
-- Page scripts only talk to `HRS.data.*` (Promise-based). Backend integration = re-implement those methods with `fetch()` to PHP; keep names and return shapes.
-- `HRS.session` (main.js) is a demo sign-in, not authentication. Search `BACKEND INTEGRATION` for every integration point.
-- Field names are snake_case and match the planned MySQL columns (see the header of mock-data.js).
+- `api.php` is the single entry point (Front Controller): `api.php?action=<name>` with a JSON body; replies are `{ok:true,data}` or `{ok:false,error,field?}`.
+- Page scripts only talk to `HRS.data.*` (`assets/js/data-service.js`), which POSTs to `api.php`. Keep method names and return shapes.
+- `assets/js/mock-data.js` is only the sample data sent once to `action=seed` when the `rooms` table is empty, and by the admin-only reset button.
+- The PHP session (`$_SESSION['user_id']`) is the real sign-in. Every action that reads private data or changes data checks the role server-side (`require_login`, `require_role`, `require_reservation_access`); the browser checks are only for the UI.
+- Numbers are returned as numbers (DECIMAL columns are cast in `api.php`).
+- Price, room and booking changes are written to `activity_log` with `log_activity()` (`price.*`, `room.*`, `booking.*`, `payment.*`).
+- Schema: `database/hotel_reservation.sql`. PHP and MySQL run in Africa/Cairo time (`config/database.php`).
 - Brand: **The Developers Hotel**. Logos in `assets/images/brand/` (`logo.svg` light bg, `logo-light.svg` dark bg, `logo-emblem.svg`, `logo-mark.svg`/`assets/favicon.svg`, PNG exports). Do not reintroduce text-only brand marks.
 
 ## Roles (demo)

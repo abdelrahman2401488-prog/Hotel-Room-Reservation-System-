@@ -79,12 +79,12 @@
   HRS.pages['manage-rooms'] = function () {
     var form = qs('[data-form="room-admin-filters"]');
     var tbody = qs('[data-region="room-rows"]');
-    // NFR-19: 10 rooms per page; filters go back to page 1
+    // NFR-3: 10 rooms per page; filters go back to page 1
     var pager = HRS.ui.pager('[data-region="pager"]', { pageSize: 10, onChange: render });
 
     function render() {
       return HRS.data.getRooms(HRS.validation.serialize(form)).then(function (rooms) {
-        qs('[data-region="row-count"]').textContent = HRS.format.plural(rooms.length, 'room') + ' (demo data).';
+        qs('[data-region="row-count"]').textContent = HRS.format.plural(rooms.length, 'room') + ' (MySQL).';
         var pageRows = pager.slice(rooms);
         if (!rooms.length) {
           HRS.dom.render(tbody, html`<tr><td colspan="6" class="table-empty">No rooms match these filters.</td></tr>`);
@@ -121,7 +121,7 @@
       var select = event.target.closest('[data-action="status"]');
       if (!select) return;
       HRS.data.updateRoomStatus(select.dataset.id, select.value).then(function (room) {
-        HRS.ui.toast('Room ' + room.room_number + ' set to ' + HRS.format.label(room.status).toLowerCase() + ' (demo).', { type: 'success' });
+        HRS.ui.toast('Room ' + room.room_number + ' set to ' + HRS.format.label(room.status).toLowerCase() + ' (MySQL).', { type: 'success' });
       });
     });
 
@@ -134,7 +134,7 @@
       }).then(function (yes) {
         if (!yes) return;
         return HRS.data.deleteRoom(button.dataset.id).then(function () {
-          HRS.ui.toast('Room ' + button.dataset.number + ' deleted (demo).', { type: 'success' });
+          HRS.ui.toast('Room ' + button.dataset.number + ' deleted from MySQL.', { type: 'success' });
           render();
         });
       }).catch(function (error) { HRS.ui.toast(error.message, { type: 'error', title: 'Cannot delete room' }); });
@@ -291,7 +291,7 @@
             HRS.ui.toast('Room ' + room.room_number + ' saved. ' + room.storage_warning, { type: 'warning', timeout: 9000 });
             return;
           }
-          HRS.ui.flash('Room ' + room.room_number + (isEdit ? ' updated' : ' created') + ' (demo, saved in this browser).', { type: 'success' });
+          HRS.ui.flash('Room ' + room.room_number + (isEdit ? ' updated' : ' created') + ' in MySQL.', { type: 'success' });
           HRS.url.go('admin/room_details.php', { id: room.room_id });
         });
       }
@@ -354,7 +354,7 @@
           }).then(function (yes) {
             if (!yes) return;
             return HRS.data.deleteRoom(room.room_id).then(function () {
-              HRS.ui.flash('Room ' + room.room_number + ' deleted (demo).', { type: 'success' });
+              HRS.ui.flash('Room ' + room.room_number + ' deleted from MySQL.', { type: 'success' });
               HRS.url.go('admin/manage_rooms.php');
             });
           });
@@ -418,7 +418,7 @@
         event.preventDefault();
         HRS.data.updateRoomStatus(room.room_id, statusForm.elements.status.value).then(function (updated) {
           renderFacts(updated);
-          HRS.ui.toast('Status updated to ' + HRS.format.label(updated.status).toLowerCase() + ' (demo).', { type: 'success' });
+          HRS.ui.toast('Status updated to ' + HRS.format.label(updated.status).toLowerCase() + ' in MySQL.', { type: 'success' });
         });
       });
     }).catch(function () { roomNotFound('[data-region="room-admin-page"]'); });
@@ -491,7 +491,7 @@
       return Promise.all([renderRates(), renderRules()]).then(renderPreview);
     }
 
-    // NFR-23: hotel settings (check-in/out times, currency)
+    // DR-2: hotel settings (check-in/out times, currency)
     var settingsForm = qs('[data-form="hotel-settings"]');
     HRS.data.getSettings().then(function (s) {
       settingsForm.elements.check_in_time.value = s.check_in_time;
@@ -504,7 +504,7 @@
         return HRS.data.saveSettings(values).then(function (s) {
           HRS.ui.setLoading(submit, false);
           HRS.currency.select(s.currency);
-          HRS.ui.flash('Settings saved (demo, this browser): check-in ' + s.check_in_time + ', check-out ' + s.check_out_time + ', prices in ' + s.currency + '.', { type: 'success' });
+          HRS.ui.flash('Settings saved in MySQL: check-in ' + s.check_in_time + ', check-out ' + s.check_out_time + ', prices in ' + s.currency + '.', { type: 'success' });
           window.location.reload();
         });
       }
@@ -531,7 +531,7 @@
       var apply = qs('#apply-' + type).checked;
       if (!HRS.validation.validateField(input)) return;
       HRS.data.saveRoomTypeRate(type, input.value, apply).then(function (result) {
-        HRS.ui.toast(result.room_type.label + ' base rate saved' + (apply ? ' and applied to ' + HRS.format.plural(result.rooms_updated, 'room') : '') + ' (demo).', { type: 'success' });
+        HRS.ui.toast(result.room_type.label + ' base rate saved in MySQL' + (apply ? ' and applied to ' + HRS.format.plural(result.rooms_updated, 'room') : '') + '.', { type: 'success' });
         refreshAll();
       });
     });
@@ -583,9 +583,9 @@
     });
   };
 
-  /* ---------------- Activity log (NFR-26) ---------------- */
+  /* ---------------- Activity log (NFR-11) ---------------- */
 
-  var ACTION_BADGES = { price: 'badge-accent', booking: 'badge-primary', payment: 'badge-info' };
+  var ACTION_BADGES = { price: 'badge-accent', room: 'badge-accent', booking: 'badge-primary', payment: 'badge-info' };
 
   HRS.pages['activity-log'] = function () {
     var form = qs('[data-form="activity-filters"]');
@@ -595,7 +595,7 @@
 
     function renderRows() {
       var pageRows = pager.slice(entries);
-      qs('[data-region="row-count"]').textContent = HRS.format.plural(entries.length, 'entry') + ' (demo, stored in this browser).';
+      qs('[data-region="row-count"]').textContent = HRS.format.plural(entries.length, 'entry') + ' (stored in MySQL).';
       if (!entries.length) {
         HRS.dom.render(tbody, html`<tr><td colspan="5" class="table-empty">
             <strong>No activity recorded yet.</strong><br>Price changes, bookings and payments made in the demo will appear here.</td></tr>`);

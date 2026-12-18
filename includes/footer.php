@@ -51,7 +51,7 @@
             </div>
             <div class="footer-bottom">
                 <span>&copy; <?= date('Y') ?> The Developers Hotel &middot; Hotel Room Reservation System</span>
-                <span>Frontend prototype &middot; demo data only</span>
+                <span>MySQL database &middot; XAMPP</span>
             </div>
         </div>
     </footer>
