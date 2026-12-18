@@ -75,7 +75,16 @@ require __DIR__ . '/includes/header.php';
                     </div>
                     <div class="form-group">
                         <label class="form-label required" for="reg-password">Password</label>
-                        <input class="form-control" type="password" id="reg-password" name="password" autocomplete="new-password" required data-rule="password" aria-describedby="reg-password-help">
+                        <div class="password-field">
+                            <input class="form-control" type="password" id="reg-password" name="password" autocomplete="new-password" required data-rule="password" aria-describedby="reg-password-help">
+                            <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="reg-password">
+                                <svg class="password-toggle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path class="password-toggle__slash" d="m3 3 18 18"></path>
+                                </svg>
+                            </button>
+                        </div>
                         <div class="strength" id="reg-password-help">
                             <progress class="bar" max="4" value="0" data-region="strength-bar" aria-label="Password strength"></progress>
                             <span data-region="strength-label">8+ characters, letters and numbers</span>
@@ -83,7 +92,16 @@ require __DIR__ . '/includes/header.php';
                     </div>
                     <div class="form-group">
                         <label class="form-label required" for="reg-confirm">Confirm password</label>
-                        <input class="form-control" type="password" id="reg-confirm" name="password_confirm" autocomplete="new-password" required data-match="password" data-error-match="Passwords do not match.">
+                        <div class="password-field">
+                            <input class="form-control" type="password" id="reg-confirm" name="password_confirm" autocomplete="new-password" required data-match="password" data-error-match="Passwords do not match.">
+                            <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="reg-confirm">
+                                <svg class="password-toggle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path class="password-toggle__slash" d="m3 3 18 18"></path>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label class="form-check" for="reg-terms">

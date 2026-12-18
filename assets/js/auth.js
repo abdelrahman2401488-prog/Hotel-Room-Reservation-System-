@@ -21,10 +21,21 @@
     HRS.url.go(HRS.url.isSafeRedirect(redirect) ? redirect : HRS.session.homeFor(user.role));
   }
 
+  function attachPasswordToggle(form, password) {
+    var toggle = form.querySelector('.password-toggle[aria-controls="' + password.id + '"]');
+
+    toggle.addEventListener('click', function () {
+      var isVisible = password.type === 'text';
+      password.type = isVisible ? 'password' : 'text';
+      toggle.setAttribute('aria-pressed', String(!isVisible));
+      toggle.setAttribute('aria-label', isVisible ? 'Show password' : 'Hide password');
+      toggle.classList.toggle('is-visible', !isVisible);
+    });
+  }
+
   HRS.pages.login = function () {
     var form = qs('[data-form="login"]');
     var password = form.elements.password;
-    var passwordToggle = qs('.password-toggle', form);
     var current = HRS.session.current();
     if (current) {
       var notice = document.createElement('div');
@@ -35,13 +46,7 @@
       form.parentElement.insertBefore(notice, form);
     }
 
-    passwordToggle.addEventListener('click', function () {
-      var isVisible = password.type === 'text';
-      password.type = isVisible ? 'password' : 'text';
-      passwordToggle.setAttribute('aria-pressed', String(!isVisible));
-      passwordToggle.setAttribute('aria-label', isVisible ? 'Show password' : 'Hide password');
-      passwordToggle.classList.toggle('is-visible', !isVisible);
-    });
+    attachPasswordToggle(form, password);
 
     HRS.dom.on(qs('[data-region="demo-accounts"]'), 'click', '[data-email]', function (event, button) {
       form.elements.email.value = button.dataset.email;
@@ -59,6 +64,9 @@
     var bar = qs('[data-region="strength-bar"]');
     var label = qs('[data-region="strength-label"]');
     var labels = ['Too weak', 'Weak', 'Fair', 'Good', 'Strong'];
+
+    attachPasswordToggle(form, form.elements.password);
+    attachPasswordToggle(form, form.elements.password_confirm);
 
     form.elements.password.addEventListener('input', function () {
       var value = form.elements.password.value;
