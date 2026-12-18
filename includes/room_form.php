@@ -99,14 +99,10 @@
                                     <legend>Amenities</legend>
                                     <div class="check-list" data-region="amenity-options"></div>
                                 </fieldset>
-                                <!-- BACKEND INTEGRATION: room_image is posted as multipart/form-data;
-                                     PHP validates type/size again, stores the file and saves its
-                                     path in rooms.image_url. The demo keeps a resized copy in
-                                     the browser instead (assets/js/admin.js). -->
                                 <div class="form-group">
                                     <label class="form-label" for="r-image">Room photo</label>
                                     <input class="form-control" type="file" id="r-image" name="room_image" accept="image/jpeg, image/png, image/webp" aria-describedby="r-image-help">
-                                    <p class="form-help" id="r-image-help">JPG, PNG or WebP, up to 5 MB. Choose another file to replace the photo. Demo: the photo is resized and kept in this browser only, not uploaded.</p>
+                                    <p class="form-help" id="r-image-help">JPG, PNG or WebP, up to 5 MB. Choose another file to replace the photo. The selected photo is saved with the room.</p>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label" for="r-image-alt">Photo description (alt text)</label>

@@ -45,6 +45,40 @@ function str_field(array $data, string $key): string
     return trim((string) ($data[$key] ?? ''));
 }
 
+function store_room_photo(string $imageUrl): ?string
+{
+    if ($imageUrl === '') return null;
+    if (strpos($imageUrl, 'data:') !== 0) {
+        if (strlen($imageUrl) > 500) fail('The room photo path is too long.');
+        return $imageUrl;
+    }
+
+    if (!preg_match('/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+\/]+={0,2})$/D', $imageUrl, $matches)) {
+        fail('Choose a valid JPG, PNG or WebP room photo.');
+    }
+    $contents = base64_decode($matches[2], true);
+    if ($contents === false || strlen($contents) > 5 * 1024 * 1024) {
+        fail('The room photo must be smaller than 5 MB.');
+    }
+    $image = @getimagesizefromstring($contents);
+    $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    $mime = $image['mime'] ?? '';
+    if (!$image || !isset($extensions[$mime]) || $mime !== 'image/' . $matches[1]) {
+        fail('Choose a valid JPG, PNG or WebP room photo.');
+    }
+
+    $directory = __DIR__ . '/assets/images/rooms/uploads';
+    if (!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory)) {
+        fail('The room photo could not be saved.', 500);
+    }
+    $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+    if (@file_put_contents($directory . '/' . $filename, $contents, LOCK_EX) !== strlen($contents)) {
+        @unlink($directory . '/' . $filename);
+        fail('The room photo could not be saved.', 500);
+    }
+    return 'assets/images/rooms/uploads/' . $filename;
+}
+
 /* ------------------------------------------------------------------
    Session and access control
    ------------------------------------------------------------------ */
@@ -641,7 +675,8 @@ try {
             $stmt = $pdo->prepare('SELECT COUNT(*) FROM room_types WHERE room_type = ?');
             $stmt->execute([str_field($data, 'room_type')]);
             if (!(int) $stmt->fetchColumn()) fail('Choose a valid room type.', 400, ['field' => 'room_type']);
-            $params = [str_field($data, 'room_number'), str_field($data, 'room_type'), str_field($data, 'title'), $data['description'] ?? '', ($data['floor'] ?? '') === '' ? null : (int) $data['floor'], (int) $data['capacity'], $data['bed_type'] ?? null, ($data['size_sqm'] ?? '') === '' ? null : (float) $data['size_sqm'], $data['view'] ?? null, round((float) $data['price_per_night'], 2), $data['status'], $data['image_url'] ?? null, $data['image_alt'] ?? null];
+            $imageUrl = store_room_photo(trim((string) ($data['image_url'] ?? '')));
+            $params = [str_field($data, 'room_number'), str_field($data, 'room_type'), str_field($data, 'title'), $data['description'] ?? '', ($data['floor'] ?? '') === '' ? null : (int) $data['floor'], (int) $data['capacity'], $data['bed_type'] ?? null, ($data['size_sqm'] ?? '') === '' ? null : (float) $data['size_sqm'], $data['view'] ?? null, round((float) $data['price_per_night'], 2), $data['status'], $imageUrl, $data['image_alt'] ?? null];
             $pdo->beginTransaction();
             if ($id) {
                 $stmt = $pdo->prepare('UPDATE rooms SET room_number=?,room_type=?,title=?,description=?,floor=?,capacity=?,bed_type=?,size_sqm=?,room_view=?,price_per_night=?,status=?,image_url=?,image_alt=? WHERE room_id=?');

@@ -153,10 +153,8 @@
   var PHOTO_MAX_BYTES = 5 * 1024 * 1024;
   var PHOTO_MAX = { width: 1280, height: 800 };
 
-  // Decode the chosen file and re-encode it as a JPEG no larger than
-  // 1280x800 so the demo copy fits in localStorage (~100-250 KB).
-  // BACKEND INTEGRATION: upload the original file instead and let PHP
-  // resize/store it; keep only the returned path in rooms.image_url.
+  // Re-encode the chosen file as a JPEG no larger than 1280x800 before sending
+  // it to the API for storage as a project-relative image path.
   function resizePhoto(file) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file);
